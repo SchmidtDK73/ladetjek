@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><title>Ladetjek</title>
+<meta name="description" content="Se, om din elbil lader, når strømmen er billig, og hvad hus og bil koster hver for sig. Filen fra Eloverblik bliver i din egen browser.">
+<meta property="og:title" content="Ladetjek"><meta property="og:description" content="Lader din elbil, når strømmen er billig?">
+<meta name="theme-color" content="#b8f5d0"><meta name="apple-mobile-web-app-title" content="Ladetjek">
+<link rel="icon" href="ikon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="ikon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--kort:light-dark(#f3f5f3,#1a1c1a);--ink:light-dark(#0c0d0c,#f3f5f3);--dim:light-dark(#575c58,#a6ada8);--mint:light-dark(#b8f5d0,#a5e8c0);--best:light-dark(#0b8a52,#a5e8c0);--soft:light-dark(#d3d8d4,#3a3f3b);--rule:light-dark(#dfe3e0,#2c302d);--fejl:light-dark(#b3261e,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+header,main{max-width:1080px;margin:auto;padding-inline:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding-block:14px}
+header>b{font:700 22px "Space Grotesk",Inter,sans-serif;margin-right:auto}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;margin:0;line-height:1.05}h2{font-size:21px;line-height:1.2;margin-bottom:12px}
+p{margin:0 0 10px;max-width:66ch}p:last-child{margin-bottom:0}.dim{color:var(--dim)}.sm{font-size:14px}a{color:var(--best)}
+.knap{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#fil{position:absolute;opacity:0;width:1px;height:1px}
+#fil:focus-visible+.knap,select:focus-visible,input:focus-visible,summary:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--best);outline-offset:2px}
+#fejl{flex-basis:100%;margin:12px 0 0;color:var(--fejl);font-weight:600}
+nav{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--rule);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{display:grid;justify-items:center;gap:3px;border:0;background:none;color:var(--dim);font:600 13px Inter,sans-serif;padding:4px 0;min-height:52px;cursor:pointer}
+nav svg{width:56px;height:28px;padding:3px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--ink)}nav [aria-current] svg{background:var(--mint);color:#0c0d0c}
+#hentkort:focus{outline:0}
+.fane{display:grid;gap:12px;align-items:start}.kort,.felt{border-radius:22px;padding:20px}.kort{background:var(--kort)}
+.felt{background:var(--mint);color:#0c0d0c;display:flex;flex-direction:column;justify-content:flex-end;min-height:290px}
+.felt>span{align-self:flex-start;border:1.5px solid;border-radius:15px;padding:3px 12px;font-size:14px;font-weight:600;margin-bottom:auto}
+#over{font-weight:600;margin:28px 0 6px}#svar{font-size:clamp(44px,13vw,68px);letter-spacing:-.03em;margin-bottom:16px;overflow-wrap:break-word}#svar.tekst{font-size:clamp(34px,9vw,50px)}#kort{font-size:17px}#kilde{margin:0}#videre{align-self:flex-start;min-height:44px;margin-top:16px;padding:8px 18px;border:1.5px solid;border-radius:22px;background:none;color:inherit;font:600 16px/1.3 Inter,sans-serif;text-align:left;cursor:pointer}
+.nat,.spor{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.nat{height:150px;margin-top:14px}
+.nat div{height:100%;display:flex;flex-direction:column;justify-content:flex-end}.nat b{background:var(--soft);border-radius:6px}.nat i{font:13px Inter,sans-serif;text-align:center;color:var(--dim);height:22px;padding-top:3px}
+.spor{gap:0;margin-top:5px}.spor span{height:14px}.spor .f{background:var(--ink)}.spor .g{background:var(--best)}.spor .a{border-radius:7px 0 0 7px}.spor .z{border-radius:0 7px 7px 0}.spor .a.z{border-radius:7px}
+.navn{margin:12px 0 0;font-weight:600}.navn.g{color:var(--best)}
+.deling{display:flex;gap:4px;height:26px}.deling b,.deling u{border-radius:8px;min-width:6px}.deling b{background:var(--ink)}.deling u{background:var(--soft)}
+#hustal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 14px}#hustal span{color:var(--dim)}#hustal strong{display:block;font:700 26px/1.2 "Space Grotesk",Inter,sans-serif;color:var(--ink)}#hustal span+span{text-align:right}
+.md{padding:9px 0}.md div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px}.md div:first-child span:last-child{font-weight:600}.bar{display:flex;gap:3px;height:16px}.bar b,.bar u{border-radius:5px}.bar b{background:var(--best)}.bar u{background:var(--ink)}
+.rk{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}.rk:first-child{border:0;padding-top:0}.rk strong{display:block}.rk span{color:var(--dim);font-size:14px}.rk div+div{text-align:right;flex:none}
+#flere{font:600 16px Inter,sans-serif;height:44px;width:100%;margin-top:10px;background:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:22px;cursor:pointer}
+#trin{list-style:none;margin:0;padding:0;display:grid;gap:12px}#trin li{background:var(--kort);border-radius:22px;padding:18px 20px}#trin strong{display:block;font:700 18px/1.25 "Space Grotesk",Inter,sans-serif;margin-bottom:5px}
+.fil{display:grid;gap:14px}label:not(.knap){display:flex;justify-content:space-between;align-items:center;gap:4px 14px}
+select,input[type=number]{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--dim);border-radius:12px;height:44px;padding:0 12px;max-width:100%}input[type=number]{width:92px;flex:none}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-10px 0;font:700 21px "Space Grotesk",Inter,sans-serif;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;margin-right:4px;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(225deg)}[open]>summary{margin-bottom:8px}
+.hent ol,details ol{margin:0 0 12px;padding-left:1.3em}.hent li,details li{margin-bottom:8px}
+@media(min-width:760px){body{padding-bottom:40px}header{padding-block:20px}
+nav{position:static;order:0;display:flex;gap:4px;border:0;padding:0;background:none}nav button{display:block;min-height:44px;padding:0 18px;border-radius:22px;font-size:16px}nav svg{display:none}nav [aria-current]{background:var(--mint);color:#0c0d0c}nav button:not([aria-current]):hover{background:var(--kort)}
+.fane{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.kort,.felt,#trin li{padding:26px}#overblik{align-items:stretch}#ud:not([hidden])~#hus,#raadkort,#tomn,#tomr{grid-column:1/-1}#trin{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.nat{height:210px}#svar{font-size:68px}#svar.tekst{font-size:44px}}
+</style></head><body>
+<header><b>Ladetjek</b><nav aria-label="Faner"><button type="button" data-f="overblik" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Overblik</button><button type="button" data-f="naetter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>Nætter</button><button type="button" data-f="raadfane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Råd</button><button type="button" data-f="mere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg>Mere</button></nav><div><input type="file" id="fil" accept=".csv,.txt,text/csv"><label for="fil" class="knap">Vælg fil</label></div><p id="fejl" role="alert" hidden></p></header>
+<main>
+<div class="fane" id="overblik">
+<section class="felt"><span id="maerke" hidden>Eksempel</span><p id="over"></p><h1 id="svar" class="tekst">Lader din elbil billigt?</h1><p id="kort"></p><p id="kilde" class="sm">Henter elpriser …</p><button type="button" id="videre" hidden></button></section>
+<section class="kort" id="ud" hidden><h2 id="nattitel"></h2><p class="sm dim">Strømprisen time for time</p><div id="nat" class="nat"></div><p class="navn" id="n1"></p><div id="s1" class="spor"></div><p class="navn g" id="n2"></p><div id="s2" class="spor"></div></section>
+<section class="kort" id="hus" hidden><h2 id="hustitel"></h2><div class="deling" id="deling"></div><div id="hustal"></div><p id="husraad"></p></section>
+</div>
+<div class="fane" id="naetter" hidden>
+<p class="kort" id="tomn" hidden>Her kommer dine natladninger, når der er en elbil i filen.</p>
+<section class="kort nb"><h2>Måned for måned</h2><p id="total"></p><p class="sm dim">Grøn er det, natladningerne kunne have kostet. Resten er det, du betalte ekstra.</p><div id="mdr"></div></section>
+<section class="kort nb"><h2>Hver natladning</h2><div id="rk"></div><button id="flere" type="button">Vis alle</button></section>
+</div>
+<div class="fane" id="raadfane" hidden>
+<p class="kort" id="tomr" hidden>Her kommer råd om opladning, når der er en elbil i filen.</p>
+<section class="kort nb" id="raadkort"><h2>Sådan retter du det</h2><p id="raad"></p></section><ol id="trin" class="nb"></ol>
+</div>
+<div class="fane" id="mere" hidden>
+<section class="kort"><h2>Indstillinger</h2><div class="fil">
+<label>Netselskab<select id="net"></select></label>
+<label>Kablet er sat i fra<select id="fra"></select></label>
+<label>Bilen skal være klar<select id="til"></select></label>
+<label>Tillæg til elselskab, øre/kWh<input type="number" id="tillaeg" value="9" min="0" max="100" step="1"></label></div></section>
+<section class="kort" id="hentkort" tabindex="-1"><h2>Sådan henter du din fil</h2><div class="hent"><ol><li>Gå til <a href="https://eloverblik.dk">eloverblik.dk</a>, og log ind med MitID.</li><li>Vælg din måler og dine forbrugsdata.</li><li>Vælg en periode, gerne de seneste måneder, og opløsningen <strong>time</strong>.</li><li>Hent filen som CSV, og tryk på Vælg fil øverst.</li></ol><p>Filen læses kun i din egen browser. Den bliver ikke sendt nogen steder hen eller gemt.</p></div></section>
+<details class="kort"><summary>Sådan regner Ladetjek</summary><p>En ladning er flere timer i træk, hvor huset bruger mindst 2,5 kWh mere, end det plejer på samme tid af døgnet, og mindst 5 kWh i alt. En varmepumpe, sauna eller spa kan derfor ligne en bil.</p><p>Bilen er det ekstra forbrug under ladningerne. Resten regnes som huset.</p><p>Prisen er spotpris, tillæg, nettarif, Energinets tariffer, elafgift og moms. Abonnementer er ikke med. Den bedste starttid er den billigste hele time, hvor den samme strøm kan lades i ét stræk inden for dit tidsrum. Ladninger uden for tidsrummet tælles, men bedømmes ikke.</p><p class="sm dim"><span id="periode"></span> De største og næsten alle små netselskaber er med. Er du i tvivl om dit, står det på elregningen.</p></details>
+</div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),T=3600,kr=(x,d=0)=>x.toLocaleString('da-DK',{minimumFractionDigits:d,maximumFractionDigits:d}),p2=n=>String(n).padStart(2,'0');
+const MD=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+let D,raekker=null,eksempel=true,alle=false,note='';
+// Dansk tid uafhængigt af browserens tidszone (EU's regel for sommertid)
+const sidsteSoen=(y,m)=>{const d=new Date(Date.UTC(y,m+1,0,1));d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d/1000};
+const offs=t=>{const y=new Date(t*1000).getUTCFullYear();return t>=sidsteSoen(y,2)&&t<sidsteSoen(y,9)?7200:3600};
+const lok=t=>{const d=new Date((t+offs(t))*1000);return{y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),h:d.getUTCHours(),iso:d.toISOString().slice(0,10)}};
+const epoke=(y,m,d,h)=>{const u=Date.UTC(y,m,d,h)/1000;const a=u-7200;return offs(a)===7200?a:u-3600};
+const gaeld=(l,iso)=>{for(let i=l.length-1;i>=0;i--)if(l[i][0]<=iso&&iso<l[i][1])return l[i][2];return null};
+function pris(t){const n=D.net[$('net').selectedIndex],i=(t-D.t0)/T,s=D.spot[n[1]][i];if(s==null)return null;const l=lok(t),nt=gaeld(n[2],l.iso);if(!nt)return null;let x=s+nt[l.h];for(const f of D.faste){const v=gaeld(f,l.iso);if(v==null)return null;x+=v}return(x*1.25+(+$('tillaeg').value||0))/100}
+function laes(txt){
+ const L=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(L.length<25)throw Error('Filen har for få linjer. Vælg opløsningen time i Eloverblik.');
+ const sep=[';','\t',','].sort((a,b)=>L[0].split(b).length-L[0].split(a).length)[0],spl=l=>l.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
+ const h=spl(L[0]).map(x=>x.toLowerCase()),f=r=>h.findIndex(x=>r.test(x));const cD=f(/fra|start|dato|tid/),cM=f(/mængde|maengde|m.{1,3}ngde|kwh|forbrug|amount|quantity/),cI=f(/målepunkt|m.{1,3}lepunkt|meter/),cT=f(/^type/);
+ if(cD<0||cM<0)throw Error('Jeg kan ikke finde kolonnerne med dato og mængde. Er det CSV-filen fra Eloverblik?');
+ const pr={},set={};let sidst={};
+ for(const l of L.slice(1)){const c=spl(l),d=c[cD]||'';let m=d.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})[ T]+(\d{1,2})[:.](\d{2})/),y,mo,da,ho,mi;
+  if(m)[,da,mo,y,ho,mi]=m.map(Number);else if(m=d.match(/^(\d{4})-(\d{2})-(\d{2})[ T]+(\d{1,2})[:.](\d{2})/))[,y,mo,da,ho,mi]=m.map(Number);else continue;
+  if(cT>=0&&/produktion|leveret til/i.test(c[cT]||''))continue;
+  let q=c[cM]||'';q=q.includes(',')?q.replace(/\./g,'').replace(',','.'):q;const v=parseFloat(q);if(!isFinite(v))continue;
+  const id=cI>=0?c[cI]:'';let t=/Z$/.test(d)?Date.UTC(y,mo-1,da,ho)/1000:epoke(y,mo-1,da,ho);const k=id+'|'+t+'|'+mi;if(set[k])t+=T;set[k]=1; // den ekstra time om efteråret
+  (pr[id]??=new Map).set(t,(pr[id].get(t)||0)+v)}
+ const v=Object.values(pr).map(m=>[m,[...m.values()].reduce((a,b)=>a+b,0)]).sort((a,b)=>b[1]-a[1]);if(!v.length)throw Error('Jeg fandt ingen timer med forbrug i filen.');
+ const r=[...v[0][0]].sort((a,b)=>a[0]-b[0]);if(r.length<48||r.filter((x,i)=>i&&x[0]-r[i-1][0]===T).length<r.length/2)throw Error('Filen er ikke delt op i timer. Hent den igen med opløsningen time.');
+ return[r,v.length>1?' Filen har flere målere, og her bruges den med mest forbrug.':'']}
+function find(r){ // ladninger = markant mere end det sædvanlige på samme klokkeslæt
+ const pH=Array.from({length:24},()=>[]);r=r.map(([t,k])=>({t,k,h:lok(t).h}));for(const x of r)pH[x.h].push(x);
+ const G=pH.map(l=>l.map((x,i)=>{const w=l.slice(Math.max(0,i-14),i+15).map(z=>z.k).sort((a,b)=>a-b);return w[Math.floor(w.length*.3)]}));
+ // Lader bilen næsten hver nat, ligner det husets sædvanlige forbrug. Så bruges døgnets midterste niveau i stedet.
+ const doegn=i=>G.map(g=>g[Math.min(i,g.length-1)]||0).sort((a,b)=>a-b)[12];
+ pH.forEach((l,h)=>l.forEach((x,i)=>{const g=G[h][i];x.e=Math.max(0,x.k-(g>2?Math.min(g,doegn(i)):g))}))
+ const S=[];let c=null;const luk=()=>{if(c){c.kwh=c.x.reduce((a,x)=>a+x.e,0);c.fart=Math.max(...c.x.map(x=>x.e));if(c.fart>=2.5&&c.kwh>=5)S.push(c)}c=null};
+ for(const x of r){if(x.e<.8){luk();continue}if(c&&x.t-c.x.at(-1).t!==T)luk();(c??={x:[]}).x.push(x)}luk();return S}
+const koster=(s,kwh,f)=>{let a=0;for(let t=s,r=kwh;r>.01;t+=T,r-=f){const p=pris(t);if(p==null)return null;a+=Math.min(r,f)*p}return a};
+function bedoem(s){const st=s.x[0].t,l=lok(st),F=+$('fra').value,B=+$('til').value;s.start=st;s.kr=0;for(const x of s.x){const p=pris(x.t);if(p==null)return s.uden=true;s.kr+=x.e*p}
+ let a=epoke(l.y,l.m,l.d,F),b=epoke(l.y,l.m,l.d+1,B);if(l.h<12){a=epoke(l.y,l.m,l.d-1,F);b=epoke(l.y,l.m,l.d,B)}s.a=a;s.b=b;
+ if(st<a||st>=b)return s.dag=true;const n=Math.max(1,Math.ceil(s.kwh/s.fart-.01));let m=null;for(let t=a;t+n*T<=b;t+=T){const k=koster(t,s.kwh,s.fart);if(k!=null&&(!m||k<m.kr-.005))m={t,kr:k,n}}
+ if(!m)return s.dag=true;s.best=m;s.spild=Math.max(0,s.kr-m.kr)}
+function demo(){let g=7;const rn=()=>(g=g*16807%2147483647)/2147483647,r=[],a=epoke(2026,8,1,0),b=epoke(2026,11,24,0);let lad=0;
+ for(let t=a;t<b;t+=T){const l=lok(t);if(l.h===23&&rn()<.5)lad=14+rn()*34;let k=.25+rn()*.35+(l.h>=17&&l.h<21?.7+rn():0)+(l.h>=6&&l.h<9?.3:0);if(lad>0){const q=Math.min(lad,l.h===23?7:10.3);k+=q;lad-=q}r.push([t,+k.toFixed(3)])}return r}
+function husbil(S){ // hele målerens forbrug delt i bil (det ekstra under ladninger) og hus (resten)
+ const e=new Map;for(const s of S)for(const x of s.x)e.set(x.t,x.e);let bil=0,hus=0,hk=0,ak=0,n=0,q=[0,0],c=[0,0];
+ for(const[t,k]of raekker){const p=pris(t);if(p==null)continue;n++;const b=Math.min(k,e.get(t)||0),h=lok(t).h,w=k-b;bil+=b*p;hus+=w*p;hk+=w;if(h>=17&&h<21){ak+=w;q[0]+=p;c[0]++}else if(h<6){q[1]+=p;c[1]++}}
+ const alt=bil+hus;$('hus').hidden=!(alt>0);if(!(alt>0))return;
+ $('hustitel').textContent=`${bil>0?'Hus og bil':'Huset'}: ${kr(alt)} kr. for strøm${n<raekker.length*.98?' i den del af perioden, hvor jeg har priser':''}`;
+ $('deling').hidden=$('hustal').hidden=!(bil>0);$('deling').innerHTML=`<b style="width:${bil/alt*100}%"></b><u style="width:${hus/alt*100}%"></u>`;
+ $('hustal').innerHTML=`<span>Bil<strong>${kr(bil)} kr.</strong></span><span>Hus<strong>${kr(hus)} kr.</strong></span>`;
+ const d=c[0]&&c[1]?q[0]/c[0]-q[1]/c[1]:0;
+ $('husraad').textContent=(hk>0?`${kr(ak/hk*100)} % af husets strøm bruges kl. 17 til 21. `:'')+(d>.05?`En kWh kostede i snit ${kr(d,2)} kr. mere dér end om natten. Opvask, vask og tørring er det nemmeste at flytte.`:'')}
+function vis(){
+ const S=find(raekker);S.forEach(bedoem);const N=S.filter(s=>s.best),sum=(l,f)=>l.reduce((a,x)=>a+f(x),0),kl=t=>'kl.\u00a0'+p2(lok(t).h),dag=t=>{const l=lok(t);return l.d+'. '+MD[l.m]};
+ const f0=raekker[0][0],f1=raekker.at(-1)[0],dg=Math.round((f1-f0)/86400)+1;
+ $('kilde').textContent=(eksempel?'Opdigtet forbrug med rigtige elpriser. Vælg din egen fil for at se dit svar. ':'Din fil: ')+dag(f0)+' '+lok(f0).y+' til '+dag(f1)+' '+lok(f1).y+'.'+note;
+ $('kort').textContent=$('over').textContent='';$('svar').className='tekst';$('maerke').hidden=!eksempel;$('videre').hidden=false;$('videre').textContent=eksempel?'Sådan henter du din fil':`Regnet med ${$('net').value}. Skift netselskab`;$('ud').hidden=!N.length;$('tomn').hidden=$('tomr').hidden=!!N.length;document.querySelectorAll('.nb').forEach(e=>e.hidden=!N.length);husbil(S);if(!N.length){$('svar').textContent=S.length?'Ingen natladninger at bedømme':'Jeg fandt ingen elbil i filen';$('kilde').textContent+=S.length?` Der er ${S.length} ladninger, men de ligger uden for dit tidsrum eller den periode, hvor jeg har priser.`:'';return}
+ const sp=sum(N,s=>s.spild),be=sum(N,s=>s.kr),pct=sp/be*100;
+ $('svar').textContent=pct<4?'Din elbil lader billigt om natten':`${kr(sp)} kr.`;if(pct>=4){$('svar').className='';$('over').textContent='Betalt for meget for at lade bilen'}
+ const aar=sp/dg*365;
+ $('total').textContent=`${N.length} natladninger kostede ${kr(be)} kr. Med den bedste starttid havde de kostet ${kr(be-sp)} kr.`;
+ const v=N.reduce((a,b)=>b.spild>a.spild?b:a),H=[];for(let t=v.a;t<v.b;t+=T)H.push(t);const P=H.map(pris),mx=Math.max(...P.map(p=>p||0));
+ $('nattitel').textContent=`${v.spild<1?'En typisk nat':'Mest at spare'}: natten til ${dag(v.b)}`;
+ $('nat').innerHTML=H.map((t,i)=>`<div title="${kl(t)}: ${P[i]==null?'–':kr(P[i],2)+' kr.'}"><b style="height:${P[i]>0?P[i]/mx*88:0}%"></b><i>${p2(lok(t).h)}</i></div>`).join('');
+ const pa=new Set(v.x.map(x=>x.t)),sp1=(id,k,f)=>$(id).innerHTML=H.map(t=>`<span class="${f(t)?k+(f(t-T)?'':' a')+(f(t+T)?'':' z'):''}"></span>`).join('');sp1('s1','f',t=>pa.has(t));sp1('s2','g',t=>t>=v.best.t&&t<v.best.t+v.best.n*T);
+ $('n1').textContent=`Bilen ladede fra ${kl(v.start)}: ${kr(v.kr)} kr.`;$('n2').textContent=`Bedst fra ${kl(v.best.t)}: ${kr(v.best.kr)} kr.`;
+ const tl={};N.forEach(s=>{const h=lok(s.start).h;tl[h]=(tl[h]||0)+1});const[hh,ant]=Object.entries(tl).sort((a,b)=>b[1]-a[1])[0],fast=ant/N.length>=.6&&N.length>=4;
+ const kw=N.map(s=>s.kwh).sort((a,b)=>a-b),mid=Math.round(kw[Math.floor(kw.length/2)]),stor=Math.ceil(kw[Math.ceil(kw.length*.9)-1]/5)*5;
+ // Bedste faste starttid: den samme time hver nat, hvor alle ladninger når at blive færdige
+ let fs=null;for(let i=0;i<24;i++){let k=0,h=null;for(const x of N){const t=x.a+i*T;if(t+x.best.n*T>x.b){k=null;break}const p=koster(t,x.kwh,x.fart);if(p==null){k=null;break}k+=p;h=lok(t).h}if(k!=null&&(!fs||k<fs.k))fs={k,h}}
+ const fg=fs?be-fs.k:0;
+ $('kort').textContent=(pct<4?'Der er næsten intet at spare. Lad indstillingerne være.':(fast?`Bilen starter næsten altid kl. ${p2(hh)}. `:'Bilen starter ofte på det forkerte tidspunkt. ')+(fs&&fg>=5?`Kl. ${p2(fs.h)} havde sparet ${kr(fg)} kr.`:'')+(dg>=60?` På et år er der ca. ${kr(Math.round(aar/10)*10)} kr. at hente med den bedste tid hver nat.`:'')).replace(/(kl\.|[Kk]l\.|\d) (?=\d|kr)/g,'$1\u00a0');
+ $('trin').hidden=pct<4;$('raadkort').firstChild.textContent=pct<4?'Godt klaret':'Sådan retter du det';
+ $('raad').textContent=pct<4?'Din ladning ligger allerede tæt på de billigste timer. Lad indstillingerne være.':fast?'Når starttiden er den samme hver nat, følger ladningen næppe prisen. Enten står der en fast starttid, eller også regner appen med et næsten tomt batteri og starter tidligt for at nå det hele.':'Følg trinene her, og tjek igen om en måned.';
+ $('trin').innerHTML=[['Åbn reglen for opladning i ladeboksens app','Den hedder ofte "Smart charging", "Smart opladning" eller "Laderegler". Tjek, at den er slået til, at den er klar kl. '+$('til').value+', og at dit netselskab er valgt.'],
+  ['Se, hvor mange kWh den regner med',`Dine ladninger er typisk på ${mid} kWh, og 9 ud af 10 er på højst ${stor} kWh. Står der for eksempel 75 kWh, sætter appen omkring 7 timer af og starter for tidligt. Prøv ${stor} kWh. Nogle apps stopper, når tallet er nået, så sæt det op, hvis batteriet er næsten tomt.`],
+  ['Lad appen læse batteriet, hvis den kan','Se efter en mulighed for at forbinde bilen til appen. Så kan du vælge en batteriprocent, for eksempel 80 %, og slipper for at gætte på kWh.'],
+  ...(fs&&fg>=5?[['Kan appen kun starte på et fast tidspunkt?',`Så vælg kl. ${p2(fs.h)}. Det havde sparet ${kr(fg)} af de ${kr(sp)} kr. i perioden, og alle dine ladninger var blevet færdige til tiden.`]]:[]),
+  ['Lad kun én app styre','Slå planlagt opladning fra i bilen, hvis ladeboksen styrer tiden, eller omvendt. Ellers kan de vente på hinanden.']].map(x=>`<li><strong>${x[0]}</strong>${x[1]}</li>`).join('');
+ const M=new Map;for(const s of N){const l=lok(s.b),k=l.y*12+l.m;const m=M.get(k)||{k,g:0,f:0};m.g+=s.kr-s.spild;m.f+=s.spild;M.set(k,m)}const ml=[...M.values()].sort((a,b)=>a.k-b.k),mm=Math.max(...ml.map(m=>m.g+m.f));
+ $('mdr').innerHTML=ml.map(m=>`<div class="md"><div><span>${MD[m.k%12]} ${Math.floor(m.k/12)}</span><span>${kr(m.f)} kr. ekstra</span></div><div class="bar"><b style="width:${m.g/mm*100}%"></b><u style="width:${m.f/mm*100}%"></u></div></div>`).join('');
+ const R=N.slice().reverse();$('rk').innerHTML=(alle?R:R.slice(0,10)).map(s=>`<div class="rk"><div><strong>Natten til ${dag(s.b)}</strong><span>${kr(s.kwh)} kWh ${kl(s.start)}${s.spild>=1?', bedst '+p2(lok(s.best.t).h):''}</span></div><div><strong>${kr(s.kr)} kr.</strong><span>${s.spild>=1?kr(s.spild)+' kr. for meget':'Godt tidspunkt'}</span></div></div>`).join('');
+ $('flere').hidden=R.length<=10;$('flere').textContent=alle?'Vis færre':`Vis alle ${R.length}`}
+const gem=()=>{try{localStorage.ladetjek=JSON.stringify(['net','fra','til','tillaeg'].map(i=>$(i).value))}catch{}};
+$('fra').innerHTML=[17,18,19,20,21,22,23].map(h=>`<option value="${h}">kl. ${h}</option>`).join('');$('til').innerHTML=[5,6,7,8,9].map(h=>`<option value="${h}">kl. ${h}</option>`).join('');$('fra').value=21;$('til').value=7;
+const vaelg=id=>{for(const b of document.querySelectorAll('nav button')){const p=b.dataset.f===id;$(b.dataset.f).hidden=!p;p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}scrollTo(0,0)};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)vaelg(b.dataset.f)};
+$('videre').onclick=()=>{vaelg('mere');const m=$(eksempel?'hentkort':'net');m.scrollIntoView({block:'center'});m.focus({preventScroll:true})};
+$('flere').onclick=()=>{alle=!alle;vis()};
+for(const i of['net','fra','til','tillaeg'])$(i).onchange=()=>{gem();if(D)vis()};
+const tag=async f=>{if(!f||!D)return;$('fejl').hidden=true;try{const[r,n]=laes(await f.text());raekker=r;note=n;eksempel=alle=false;vis();vaelg('overblik')}catch(e){$('fejl').textContent=e.message;$('fejl').hidden=false}};
+$('fil').onchange=e=>{tag(e.target.files[0]);e.target.value=''};addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();tag(e.dataTransfer.files[0])});
+fetch('priser.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;$('net').innerHTML=d.net.map(n=>`<option>${n[0]}</option>`).join('');{const a=lok(d.t0+86400),n=lok(d.t0+(d.spot.DK1.length-1)*T),f=l=>l.d+'. '+MD[l.m]+' '+l.y;$('periode').textContent=`Priser: Energi Data Service, ${f(a)} til ${f(n)}.`}try{JSON.parse(localStorage.ladetjek).forEach((v,i)=>{const e=$(['net','fra','til','tillaeg'][i]);e.value=v;if(!e.value)e.selectedIndex=0})}catch{}raekker=demo();vis()}).catch(()=>{$('kilde').textContent='Elpriserne kunne ikke hentes. Genindlæs siden.'});
+}</script></body></html>
